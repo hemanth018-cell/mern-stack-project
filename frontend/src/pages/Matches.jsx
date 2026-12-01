@@ -6,20 +6,20 @@ function Matches() {
   const [startup, setStartup] = useState("");
 
   useEffect(() => {
+    const loadMatches = async () => {
+      try {
+        const res = await api.get("/match");
+
+        setStartup(res.data.startup);
+        setMatches(res.data.matches);
+      } catch (err) {
+        console.log(err);
+        alert(err.response?.data?.message || "Unable to fetch matches");
+      }
+    };
+
     loadMatches();
   }, []);
-
-  const loadMatches = async () => {
-    try {
-      const res = await api.get("/match");
-
-      setStartup(res.data.startup);
-      setMatches(res.data.matches);
-    } catch (err) {
-      console.log(err);
-      alert(err.response?.data?.message || "Unable to fetch matches");
-    }
-  };
 
   return (
     <div

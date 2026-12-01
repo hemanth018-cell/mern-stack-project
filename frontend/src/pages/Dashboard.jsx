@@ -7,26 +7,26 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const startupRes = await api.get("/startup/me");
+        const matchRes = await api.get("/match");
+
+        setStartup(startupRes.data.startup);
+
+        if (matchRes.data.matches.length > 0) {
+          setTopMatch(matchRes.data.matches[0]);
+        }
+
+        setLoading(false);
+      } catch (err) {
+        console.log(err);
+        setLoading(false);
+      }
+    };
+
     loadDashboard();
   }, []);
-
-  const loadDashboard = async () => {
-    try {
-      const startupRes = await api.get("/startup/me");
-      const matchRes = await api.get("/match");
-
-      setStartup(startupRes.data.startup);
-
-      if (matchRes.data.matches.length > 0) {
-        setTopMatch(matchRes.data.matches[0]);
-      }
-
-      setLoading(false);
-    } catch (err) {
-      console.log(err);
-      setLoading(false);
-    }
-  };
 
   const readinessScore = () => {
     if (!startup) return 0;

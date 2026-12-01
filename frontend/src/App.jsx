@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 
 import Navbar from "./components/Navbar";
@@ -22,6 +22,7 @@ function App() {
         <Route path="/startup" element={<Startup />} />
         <Route path="/investor" element={<Investor />} />
         <Route path="/matches" element={<Matches />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       <ToastContainer
