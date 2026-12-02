@@ -11,16 +11,24 @@ const investorSchema = new mongoose.Schema(
     investorName: {
       type: String,
       required: true,
+      trim: true,
     },
 
     organization: {
       type: String,
       required: true,
+      trim: true,
     },
 
     sectors: {
       type: String,
       required: true,
+      trim: true,
+    },
+
+    sectorsList: {
+      type: [String],
+      default: [],
     },
 
     preferredStage: {
@@ -42,11 +50,13 @@ const investorSchema = new mongoose.Schema(
     preferredLocation: {
       type: String,
       required: true,
+      trim: true,
     },
 
     bio: {
       type: String,
       required: true,
+      trim: true,
     },
   },
   {

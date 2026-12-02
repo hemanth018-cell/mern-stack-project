@@ -1,4 +1,13 @@
 const Startup = require("../models/Startup");
+const { parseSectors } = require("../utils/matcher");
+
+const normalizeStartupSectors = (sectors, industry) => {
+  const parsed = parseSectors(sectors && sectors.length ? sectors : industry);
+  return {
+    sectors: parsed,
+    industry: industry ? String(industry).trim() : parsed.join(", "),
+  };
+};
 
 // Create Startup
 const createStartup = async (req, res) => {
@@ -7,6 +16,7 @@ const createStartup = async (req, res) => {
       startupName,
       founder,
       industry,
+      sectors,
       stage,
       fundingRequired,
       location,
@@ -23,13 +33,22 @@ const createStartup = async (req, res) => {
       });
     }
 
+    const sectorData = normalizeStartupSectors(sectors, industry);
+    if (sectorData.sectors.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select or enter at least one startup sector",
+      });
+    }
+
     const startup = await Startup.create({
       user: req.user.id,
       startupName,
       founder,
-      industry,
+      industry: sectorData.industry || sectorData.sectors.join(", "),
+      sectors: sectorData.sectors,
       stage,
-      fundingRequired,
+      fundingRequired: Number(fundingRequired),
       location,
       description,
     });
@@ -87,20 +106,33 @@ const updateStartup = async (req, res) => {
       startupName,
       founder,
       industry,
+      sectors,
       stage,
       fundingRequired,
       location,
       description,
     } = req.body;
 
-    startup.startupName = startupName || startup.startupName;
-    startup.founder = founder || startup.founder;
-    startup.industry = industry || startup.industry;
-    startup.stage = stage || startup.stage;
-    startup.fundingRequired =
-      fundingRequired || startup.fundingRequired;
-    startup.location = location || startup.location;
-    startup.description = description || startup.description;
+    if (sectors !== undefined || industry !== undefined) {
+      const sectorData = normalizeStartupSectors(sectors, industry);
+      if (sectorData.sectors.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select or enter at least one startup sector",
+        });
+      }
+      startup.sectors = sectorData.sectors;
+      startup.industry = sectorData.sectors.join(", ");
+    }
+
+    if (startupName !== undefined) startup.startupName = startupName;
+    if (founder !== undefined) startup.founder = founder;
+    if (stage !== undefined) startup.stage = stage;
+    if (fundingRequired !== undefined && fundingRequired !== "") {
+      startup.fundingRequired = Number(fundingRequired);
+    }
+    if (location !== undefined) startup.location = location;
+    if (description !== undefined) startup.description = description;
 
     await startup.save();
 

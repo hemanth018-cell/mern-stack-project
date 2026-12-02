@@ -12,18 +12,20 @@ import Matches from "./pages/Matches";
 
 function App() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA]">
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/startup" element={<Startup />} />
-        <Route path="/investor" element={<Investor />} />
-        <Route path="/matches" element={<Matches />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/startup" element={<Startup />} />
+          <Route path="/investor" element={<Investor />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
 
       <ToastContainer
         position="top-right"
@@ -33,9 +35,9 @@ function App() {
         closeOnClick
         pauseOnHover
         draggable
-        theme="colored"
+        theme="dark"
       />
-    </>
+    </div>
   );
 }
 

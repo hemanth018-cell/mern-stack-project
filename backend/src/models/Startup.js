@@ -11,16 +11,24 @@ const startupSchema = new mongoose.Schema(
     startupName: {
       type: String,
       required: true,
+      trim: true,
     },
 
     founder: {
       type: String,
       required: true,
+      trim: true,
     },
 
     industry: {
       type: String,
       required: true,
+      trim: true,
+    },
+
+    sectors: {
+      type: [String],
+      default: [],
     },
 
     stage: {
@@ -37,11 +45,13 @@ const startupSchema = new mongoose.Schema(
     location: {
       type: String,
       required: true,
+      trim: true,
     },
 
     description: {
       type: String,
       required: true,
+      trim: true,
     },
   },
   {

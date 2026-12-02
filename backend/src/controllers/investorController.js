@@ -1,4 +1,15 @@
 const Investor = require("../models/Investor");
+const { parseSectors } = require("../utils/matcher");
+
+const normalizeInvestorSectors = (sectorsList, sectors) => {
+  const parsed = parseSectors(
+    sectorsList && sectorsList.length ? sectorsList : sectors
+  );
+  return {
+    sectorsList: parsed,
+    sectors: parsed.join(", "),
+  };
+};
 
 // Create Investor Profile
 const createInvestor = async (req, res) => {
@@ -7,6 +18,7 @@ const createInvestor = async (req, res) => {
       investorName,
       organization,
       sectors,
+      sectorsList,
       preferredStage,
       minInvestment,
       maxInvestment,
@@ -24,14 +36,32 @@ const createInvestor = async (req, res) => {
       });
     }
 
+    const sectorData = normalizeInvestorSectors(sectorsList, sectors);
+    if (sectorData.sectorsList.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select or enter at least one preferred sector",
+      });
+    }
+
+    const minInv = Number(minInvestment);
+    const maxInv = Number(maxInvestment);
+    if (Number.isFinite(minInv) && Number.isFinite(maxInv) && minInv > maxInv) {
+      return res.status(400).json({
+        success: false,
+        message: "Minimum investment cannot exceed maximum investment",
+      });
+    }
+
     const investor = await Investor.create({
       user: req.user.id,
       investorName,
       organization,
-      sectors,
+      sectors: sectorData.sectors,
+      sectorsList: sectorData.sectorsList,
       preferredStage,
-      minInvestment,
-      maxInvestment,
+      minInvestment: minInv,
+      maxInvestment: maxInv,
       preferredLocation,
       bio,
     });
@@ -89,6 +119,7 @@ const updateInvestor = async (req, res) => {
       investorName,
       organization,
       sectors,
+      sectorsList,
       preferredStage,
       minInvestment,
       maxInvestment,
@@ -96,15 +127,43 @@ const updateInvestor = async (req, res) => {
       bio,
     } = req.body;
 
-    investor.investorName = investorName || investor.investorName;
-    investor.organization = organization || investor.organization;
-    investor.sectors = sectors || investor.sectors;
-    investor.preferredStage = preferredStage || investor.preferredStage;
-    investor.minInvestment = minInvestment || investor.minInvestment;
-    investor.maxInvestment = maxInvestment || investor.maxInvestment;
-    investor.preferredLocation =
-      preferredLocation || investor.preferredLocation;
-    investor.bio = bio || investor.bio;
+    if (sectorsList !== undefined || sectors !== undefined) {
+      const sectorData = normalizeInvestorSectors(sectorsList, sectors);
+      if (sectorData.sectorsList.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select or enter at least one preferred sector",
+        });
+      }
+      investor.sectorsList = sectorData.sectorsList;
+      investor.sectors = sectorData.sectors;
+    }
+
+    const nextMin =
+      minInvestment !== undefined && minInvestment !== ""
+        ? Number(minInvestment)
+        : investor.minInvestment;
+    const nextMax =
+      maxInvestment !== undefined && maxInvestment !== ""
+        ? Number(maxInvestment)
+        : investor.maxInvestment;
+
+    if (nextMin > nextMax) {
+      return res.status(400).json({
+        success: false,
+        message: "Minimum investment cannot exceed maximum investment",
+      });
+    }
+
+    if (investorName !== undefined) investor.investorName = investorName;
+    if (organization !== undefined) investor.organization = organization;
+    if (preferredStage !== undefined) investor.preferredStage = preferredStage;
+    investor.minInvestment = nextMin;
+    investor.maxInvestment = nextMax;
+    if (preferredLocation !== undefined) {
+      investor.preferredLocation = preferredLocation;
+    }
+    if (bio !== undefined) investor.bio = bio;
 
     await investor.save();
 
